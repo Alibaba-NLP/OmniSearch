@@ -163,7 +163,7 @@ def vqa_agent_v3(
             contents = []
             if search_images:
                 assert len(search_images) == len(search_text)
-                use_n = min(5, total_image_quota)
+                use_n = min(5, total_image_quota, len(search_images))
                 total_image_quota -= use_n
                 contents.append("Contents of retrieved images:")
                 for img, txt in zip(search_images[:use_n], search_text[:use_n]):

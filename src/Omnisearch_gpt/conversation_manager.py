@@ -11,6 +11,7 @@ class ConversationManager:
 
     def manage_conversation(self, input_question, image_url, idx):
         self.conversation_num = 0
+        self.total_image_quota = 9
         messages = [
         {
             "role": "user",
@@ -76,7 +77,7 @@ class ConversationManager:
             #断言失败的时候显示(search_text)
             #assert len(search_images) == len(search_text), (search_text)
             contents = [{"type": "text", "text": "Contents of retrieved images: "}]
-            use_imgs_num = min(5, self.total_image_quota)
+            use_imgs_num = min(5, self.total_image_quota, len(search_images), len(search_text))
             self.total_image_quota -= use_imgs_num
             for img, txt in zip(search_images[:use_imgs_num], search_text[:use_imgs_num]):
                 contents.extend([

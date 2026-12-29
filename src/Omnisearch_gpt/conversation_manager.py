@@ -69,7 +69,13 @@ class ConversationManager:
             return fine_search(query, 'text_search_img', self.save_path, self.dataset_name, idx, self.conversation_num)
 
     def extract_query(self, answer, retrieval_type):
-        return answer.split(retrieval_type)[-1].replace(':', '').replace('"', '').replace('>', '')
+        query = answer.rsplit(retrieval_type, 1)[-1].strip()
+        for marker in (">", ":"):
+            if query.startswith(marker):
+                query = query[1:].strip()
+        if query.startswith('"') and query.endswith('"') and query.count('"') == 2:
+            return query[1:-1]
+        return query
 
     def prepare_contents(self, search_images,messages,sub_question,idx,search_text, image_url):
         if len(search_images) > 0:

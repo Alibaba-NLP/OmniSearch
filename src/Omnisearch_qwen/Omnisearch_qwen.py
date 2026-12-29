@@ -89,6 +89,16 @@ Extra notes:
 
 Input Question:{}'''
 
+def extract_query(answer, retrieval_type):
+    query = answer.rsplit(retrieval_type, 1)[-1].strip()
+    for marker in (">", ":"):
+        if query.startswith(marker):
+            query = query[1:].strip()
+    if query.startswith('"') and query.endswith('"') and query.count('"') == 2:
+        return query[1:-1]
+    return query
+
+
 def vqa_agent_v3(
     input_question: str,
     image_url: str,
@@ -129,12 +139,7 @@ def vqa_agent_v3(
                     call_image_num_succ += 1
 
             elif need_txt_ret:
-                query_txt = (
-                    response.split("Text Retrieval")[-1]
-                    .replace(":", "")
-                    .replace('"', "")
-                    .replace(">", "")
-                )
+                query_txt = extract_query(response, "Text Retrieval")
                 search_images, search_text = fine_search(
                     query_txt,
                     "text_search_text",
@@ -145,12 +150,7 @@ def vqa_agent_v3(
                 )
 
             else:  # need_txt_img_ret
-                query_txt = (
-                    response.split("Image Retrieval with Text Query")[-1]
-                    .replace(":", "")
-                    .replace('"', "")
-                    .replace(">", "")
-                )
+                query_txt = extract_query(response, "Image Retrieval with Text Query")
                 search_images, search_text = fine_search(
                     query_txt,
                     "text_search_img",
